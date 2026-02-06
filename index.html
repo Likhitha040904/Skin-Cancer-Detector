@@ -16,96 +16,102 @@
     ></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.6.0/chart.min.js"></script>
     <script type="text/javascript" src="js/mobile-net.js"></script>
+    <script type="text/javascript" src="js/chatbot.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   </head>
   <body>
     <!-- Top Bar -->
-    <div class="w3-center w3-margin-top">
+    <!-- <div class="w3-center w3-margin-top">
       <p class="space-letters">
-        <a class="w3-small w3-hover-text-deep-orange text-color" href="faq.html"
+        <a class="w3-small w3-hover-text-deep-orange text-color" href="fhtml"
           ><b>About</b></a
         >
         ||
         <a
           class="w3-small w3-hover-text-deep-orange text-color"
-          href="https://github.com/IndraP24/Skin-Cancer-Detector"
+          href="https://github.com/"
         >
           <b>GitHub Repo</b></a
         >
         ||
         <a
           class="w3-small w3-hover-text-deep-orange text-color"
-          href="https://www.kaggle.com/indrashispaul/using-mobilenet-keras-tfjs-web-app/notebook"
+          href="https://www.kaggle.com/"
         >
           <b>Kaggle Notebook</b></a
         >
       </p>
-    </div>
+    </div> -->
 
     <div class="container">
       <div class="mobilenet-demo-container">
         <h1>Skin Cancer Detector</h1>
+        <button id="logout-button" class="logout-btn" onclick="window.location.href='login.html'">Logout</button>
+        
         <div class="demo-wrapper">
-          <div>
-            <button id="load-button" class="input-button" onclick="loadModel()">
-              Load Model
-            </button>
-            <button
-              id="demo-image-button"
-              class="input-button"
-              onclick="loadDemoImage()"
-            >
-              Demo Image
-            </button>
-            <label for="select-file-image" class="input-button">
-              Upload Image
-            </label>
-            <input
-              id="select-file-image"
-              type="file"
-              onchange="loadFile(event)"
-              style="display: none"
-            />
-            <div
-              id="progress-box"
-              style="display: none; width: 100% !important"
-            >
-              <img src="assets/loading.gif" id="demo-load" width="100px" />
-              <p style="color: white">Loading mobilenet model..</p>
+          <div class="controls-group">
+            <div class="button-group">
+              <button
+                id="demo-image-button"
+                class="input-button"
+                onclick="loadDemoImage()"
+              >
+                📷 Demo Image
+              </button>
+              <label for="select-file-image" class="input-button">
+                📁 Upload Image
+              </label>
+              <input
+                id="select-file-image"
+                type="file"
+                accept="image/*"
+                onchange="loadFile(event)"
+                style="display: none"
+              />
+            </div>
+            <div id="progress-box" class="loading-indicator" style="display: none">
+              <div id="demo-load" class="spinner"></div>
+              <p>Processing image...</p>
             </div>
           </div>
-          <div>
-            <button
-              id="predict-button"
-              class="input-button predict-button"
-              onclick="predButton()"
-            >
-              Predict
-            </button>
-          </div>
         </div>
+
         <div class="demo-output">
-          <div class="out-box" id="select-file-box" style="display: none">
-            <img id="test-image" height="300px" width="450px" margin="2px" />
+          <!-- Image Display Section -->
+          <div class="out-box image-box" id="select-file-box" style="display: none">
+            <h3>Uploaded Image</h3>
+            <img id="test-image" />
           </div>
-          <div class="out-box" id="predict-box" style="display: none">
-            <p id="prediction"></p>
-            <br />
-            <p>
-              <b
-                style="
-                  color: #c2c2c2 !important;
-                  font-style: italic;
-                  font-weight: 100;
-                  font-size: 18px;
-                "
-                >Top-3 Predictions</b
-              >
-            </p>
-            <ul id="predict-list"></ul>
+
+          <!-- Prediction Results Section -->
+          <div class="out-box prediction-box" id="predict-box" style="display: none">
+            <h3>Prediction Results</h3>
+            
+            <!-- Top Prediction -->
+            <div class="top-prediction">
+              <p class="prediction-label">Primary Diagnosis</p>
+              <p id="prediction" class="prediction-result"></p>
+            </div>
+
+            <!-- Top 3 Predictions -->
+            <div class="top-three-section">
+              <p class="section-title">Top 3 Classifications</p>
+              <ul id="predict-list" class="predictions-list"></ul>
+            </div>
+
+            <!-- Confidence Levels -->
+            <div class="confidence-info">
+              <p class="section-title">Confidence Overview</p>
+              <div id="confidence-bars" class="confidence-bars"></div>
+            </div>
           </div>
         </div>
-        <div class="chart">
-          <canvas id="chart-box" style="display: none" height="120px"></canvas>
+
+        <!-- Chart Section -->
+        <div class="chart-section" id="chart-section" style="display: none">
+          <div class="chart-container">
+            <canvas id="chart-box"></canvas>
+          </div>
         </div>
       </div>
     </div>

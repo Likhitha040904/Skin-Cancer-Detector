@@ -4,3 +4,6 @@ Pillow
 IPython
 imutils
 tf2onnx
+flask
+flask-cors
+tensorflow

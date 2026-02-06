@@ -1,92 +1,234 @@
-let model;
-async function loadModel() {
-  console.log("model loading..");
-  loader = document.getElementById("progress-box");
-  load_button = document.getElementById("load-button");
-  loader.style.display = "block";
-  modelName = "mobilenet";
-  model = undefined;
-  model = await tf.loadLayersModel(
-    "./sc_detector/artifacts/tfjs/mobilen_model/model.json"
-  );
-  loader.style.display = "none";
-  load_button.disabled = true;
-  load_button.innerHTML = "Loaded Model";
-  console.log("model loaded..");
+// Configuration
+const API_BASE_URL = 'http://localhost:5000';
+let chart = null;
+
+// API call to predict
+async function predictFromAPI(imageFile) {
+  console.log("Sending image to backend for prediction...");
+  
+  // Show loading indicator
+  document.getElementById("progress-box").style.display = "block";
+  
+  try {
+    const formData = new FormData();
+    formData.append('image', imageFile);
+    
+    const response = await fetch(`${API_BASE_URL}/api/predict`, {
+      method: 'POST',
+      body: formData
+    });
+    
+    if (!response.ok) {
+      throw new Error(`API error: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.error) {
+      alert("Error: " + result.error);
+    } else {
+      displayPredictions(result.topPrediction, result.topThree, result.allProbabilities);
+    }
+  } catch (error) {
+    console.error("Error calling API:", error);
+    alert("Failed to process image: " + error.message);
+  } finally {
+    document.getElementById("progress-box").style.display = "none";
+  }
 }
 
-async function loadFile() {
-  console.log("image is in loadfile..");
-  document.getElementById("select-file-box").style.display = "table-cell";
-  document.getElementById("predict-box").style.display = "table-cell";
-  document.getElementById("prediction").innerHTML =
-    "Click predict to find the type of Skin Cancer!";
+// Load file from user upload
+async function loadFile(event) {
+  console.log("Image file loaded");
+  document.getElementById("select-file-box").style.display = "block";
+  document.getElementById("predict-box").style.display = "block";
+  document.getElementById("chart-section").style.display = "block";
+  
   var fileInputElement = document.getElementById("select-file-image");
-  console.log(fileInputElement.files[0]);
-  renderImage(fileInputElement.files[0]);
+  var imageFile = fileInputElement.files[0];
+  
+  if (!imageFile) {
+    alert("Please select an image file");
+    return;
+  }
+  
+  // Display image preview
+  renderImage(imageFile);
+  
+  // Auto-predict
+  await predictFromAPI(imageFile);
 }
 
+// Render image preview
 function renderImage(file) {
   var reader = new FileReader();
-  console.log("image is here..");
   reader.onload = function (event) {
-    img_url = event.target.result;
-    console.log("image is here2..");
+    var img_url = event.target.result;
     document.getElementById("test-image").src = img_url;
   };
   reader.readAsDataURL(file);
 }
 
-var chart = "";
-var firstTime = 0;
-function loadChart(label, data) {
-  var ctx = document.getElementById("chart-box").getContext("2d");
-  chart = new Chart(ctx, {
-    //type of chart
-    type: "bar",
+// Display prediction results
+function displayPredictions(topPrediction, topThree, allProbabilities) {
+  // Display main prediction
+  const predictionElement = document.getElementById("prediction");
+  const confidence = (topPrediction.percentage || topPrediction.probability * 100).toFixed(1);
+  predictionElement.innerHTML = `
+    <span class="cancer-type">${topPrediction.class.toUpperCase()}</span>
+    <br/>
+    <span class="cancer-name">${topPrediction.name}</span>
+    <br/>
+    <span class="confidence">Confidence: ${confidence}%</span>
+  `;
 
-    //data for Chart
+  // Display top 3 predictions
+  var ul = document.getElementById("predict-list");
+  ul.innerHTML = "";
+  
+  topThree.forEach(function (p, idx) {
+    var li = document.createElement("LI");
+    const pct = (p.percentage || p.probability * 100).toFixed(1);
+    li.innerHTML = `
+      <div class="prediction-item">
+        <div class="item-header">
+          <span class="item-index">${idx + 1}.</span>
+          <span class="item-name">${p.class.toUpperCase()}</span>
+          <span class="item-confidence">${pct}%</span>
+        </div>
+        <div class="item-description">${p.name}</div>
+        <div class="item-bar">
+          <div class="bar-fill" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+    ul.appendChild(li);
+  });
+
+  // ================================================================
+  // PROCESSING MATRIX: Display all 7 diseases with confidence bars
+  // ================================================================
+  const confidenceBarsElement = document.getElementById("confidence-bars");
+  confidenceBarsElement.innerHTML = "";
+  
+  // Sort by probability descending
+  const sorted = [...allProbabilities].sort((a, b) => 
+    (b.probability || 0) - (a.probability || 0)
+  );
+  
+  sorted.forEach(function (item) {
+    const prob = item.probability || 0;
+    const pct = (prob * 100).toFixed(1);
+    const classCode = item.class.toUpperCase();
+    const name = item.name;
+    
+    // Color coding based on confidence
+    let barColor = 'rgba(100, 100, 100, 0.6)';  // Gray for low
+    if (prob > 0.1) barColor = 'rgba(31, 182, 179, 0.7)';  // Cyan
+    if (prob > 0.3) barColor = 'rgba(31, 182, 179, 0.9)';  // Brighter cyan
+    if (prob > 0.5) barColor = 'rgba(255, 209, 102, 0.9)'; // Gold
+    
+    const barHTML = `
+      <div class="confidence-bar-item matrix-disease">
+        <div class="matrix-label">
+          <span class="disease-code">${classCode}</span>
+          <span class="disease-name">${name}</span>
+        </div>
+        <div class="bar-container">
+          <div class="bar-fill" style="width: ${pct}%; background-color: ${barColor}; background: linear-gradient(90deg, ${barColor} 0%, rgba(255,255,255,0.1) 100%);"></div>
+          <span class="percentage">${pct}%</span>
+        </div>
+      </div>
+    `;
+    confidenceBarsElement.innerHTML += barHTML;
+  });
+
+  // Update chart
+  updateChart(allProbabilities);
+  
+  // Integrate chatbot - show prediction in chat
+  if (window.Chatbot) {
+    const predictionStr = `${topPrediction.class.toUpperCase()}, ${topPrediction.name}`;
+    window.Chatbot.showPrediction(predictionStr);
+  }
+}
+
+// Update probability chart
+function updateChart(probabilities) {
+  const labels = probabilities.map(p => p.class.toUpperCase());
+  const data = probabilities.map(p => ((p.probability || 0) * 100).toFixed(1));
+  
+  const colors = [
+    'rgba(231, 76, 60, 0.7)',   // red
+    'rgba(192, 57, 43, 0.7)',   // dark red
+    'rgba(243, 156, 18, 0.7)',  // orange
+    'rgba(241, 196, 15, 0.7)',  // yellow
+    'rgba(39, 174, 96, 0.7)',   // green
+    'rgba(52, 152, 219, 0.7)',  // light blue
+    'rgba(41, 128, 185, 0.7)'   // blue
+  ];
+  
+  const ctx = document.getElementById("chart-box");
+  
+  if (chart) {
+    chart.destroy();
+  }
+  
+  chart = new Chart(ctx, {
+    type: "bar",
     data: {
-      labels: label,
+      labels: labels,
       datasets: [
         {
-          label: "Probability Chart",
-          backgroundColor: "rgb(82, 196, 211)",
-          borderColor: "rgb(82, 196, 211)",
-          color: "white",
-          tickColor: "white",
+          label: "Confidence %",
+          backgroundColor: colors,
+          borderColor: colors.map(c => c.replace('0.7', '1')),
+          borderWidth: 1,
           data: data,
         },
       ],
     },
-    //config options
     options: {
+      indexAxis: 'y',
       responsive: true,
+      maintainAspectRatio: false,
       plugins: {
         legend: {
           labels: {
-            color: "white",
+            color: "rgba(255, 255, 255, 0.9)",
             font: {
-              size: 18,
+              size: 14,
+              weight: "bold",
             },
           },
         },
       },
       scales: {
-        y: {
+        x: {
+          beginAtZero: true,
+          max: 100,
           ticks: {
-            color: "white",
+            color: "rgba(255, 255, 255, 0.8)",
             font: {
-              size: 15,
+              size: 12,
+            },
+            callback: function (value) {
+              return value + "%";
             },
           },
+          grid: {
+            color: "rgba(255, 255, 255, 0.1)",
+          },
         },
-        x: {
+        y: {
           ticks: {
-            color: "white",
+            color: "rgba(255, 255, 255, 0.8)",
             font: {
-              size: 15,
+              size: 12,
             },
+          },
+          grid: {
+            color: "rgba(255, 255, 255, 0.05)",
           },
         },
       },
@@ -94,101 +236,37 @@ function loadChart(label, data) {
   });
 }
 
-async function predButton() {
-  console.log("model loading..");
-
-  if (model == undefined) {
-    alert("Please load the model first..");
-  }
-  if (document.getElementById("predict-box").style.display == "none") {
-    alert("Please load an image using 'Demo Image' or 'Upload Image' button..");
-  }
-  console.log(model);
-  let image = document.getElementById("test-image");
-  let tensor = preprocessImage(image, modelName);
-
-  let predictions = await model.predict(tensor).data();
-  let results_all = Array.from(predictions)
-    .map(function (p, i) {
-      return {
-        probability: p,
-        className: TARGET_CLASSES[i],
-        index: i,
-      };
-    })
-    .sort(function (a, b) {
-      return b.probability - a.probability;
-    });
-
-  let results = results_all.slice(0, 3);
-
-  document.getElementById("predict-box").style.display = "block";
-  document.getElementById("prediction").innerHTML =
-    "The predicted type of Skin Cancer is: <br><b>" +
-    results[0].className +
-    "</b>";
-
-  var ul = document.getElementById("predict-list");
-  ul.innerHTML = "";
-  results.forEach(function (p) {
-    console.log(
-      p.className + "(" + p.index + ")" + " " + p.probability.toFixed(6)
-    );
-    var li = document.createElement("LI");
-    li.innerHTML =
-      p.className + "(" + p.index + ")" + " " + p.probability.toFixed(6);
-    ul.appendChild(li);
-  });
-
-  // label = ["0", "1", "2", "3", "4", "5", "6"];
-  label = [
-    "0: akiec",
-    "1: bcc",
-    "2: bkl",
-    "3: df",
-    "4: mel",
-    "5: nv",
-    "6: vasc",
-  ];
-  if (firstTime == 0) {
-    loadChart(label, predictions);
-    firstTime = 1;
-  } else {
-    chart.destroy();
-    loadChart(label, predictions);
-  }
-
-  document.getElementById("chart-box").style.display = "block";
-}
-
-function preprocessImage(image, modelName) {
-  let tensor = tf.browser
-    .fromPixels(image)
-    .resizeNearestNeighbor([224, 224])
-    .toFloat();
-
-  if (modelName === undefined) {
-    return tensor.expandDims();
-  } else if (modelName === "mobilenet") {
-    let offset = tf.scalar(127.5);
-    return tensor.sub(offset).div(offset).expandDims();
-  } else {
-    alert("Unknown model name..");
-  }
-}
-
+// Load demo image
 function loadDemoImage() {
-  document.getElementById("predict-box").style.display = "table-cell";
-  document.getElementById("prediction").innerHTML =
-    "Click predict to find the type of Skin Cancer!";
-  document.getElementById("select-file-box").style.display = "table-cell";
-  document.getElementById("predict-list").innerHTML = "";
+  document.getElementById("predict-box").style.display = "block";
+  document.getElementById("select-file-box").style.display = "block";
+  document.getElementById("chart-section").style.display = "block";
 
-  base_path = "./assets/nv_samplepic.jpg";
-  // maximum = 4;
-  // minimum = 1;
-  // var randomnumber = Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
-  // img_path = base_path + randomnumber + ".jpeg"
-  img_path = base_path;
-  document.getElementById("test-image").src = img_path;
+  // Use demo image
+  const demoImagePath = "./assets/nv_samplepic.jpg";
+  document.getElementById("test-image").src = demoImagePath;
+  
+  // Convert image to file for prediction
+  fetch(demoImagePath)
+    .then(response => response.blob())
+    .then(blob => {
+      const file = new File([blob], 'demo.jpg', { type: 'image/jpeg' });
+      predictFromAPI(file);
+    })
+    .catch(error => {
+      console.error("Error loading demo image:", error);
+      alert("Failed to load demo image");
+    });
 }
+
+// Check API health on page load
+window.addEventListener('load', function () {
+  fetch(`${API_BASE_URL}/api/health`)
+    .then(response => response.json())
+    .then(data => {
+      console.log("API Status:", data);
+    })
+    .catch(error => {
+      console.warn("Could not connect to API server.", error);
+    });
+});

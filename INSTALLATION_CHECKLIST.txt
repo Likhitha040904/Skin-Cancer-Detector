@@ -1,0 +1,179 @@
+═══════════════════════════════════════════════════════════════
+               INSTALLATION CHECKLIST
+           Skin Cancer Detector - College Project
+═══════════════════════════════════════════════════════════════
+
+Print this page and check off each step as completed:
+
+BEFORE YOU START
+─────────────────────────────────────────────────────────────
+□ Internet connection available
+□ Python 3.10+ installed (python --version in CMD)
+□ Project folder copied to your laptop
+□ Have at least 2GB free disk space
+□ Have at least 4GB RAM available
+
+DAY 1: INSTALLATION (Do this once)
+─────────────────────────────────────────────────────────────
+
+STEP 1: Navigate to Project
+□ Open File Explorer
+□ Go to project folder
+□ Hold Shift + Right-click → "Open PowerShell here"
+  
+STEP 2: Run Auto-Setup (EASIEST)
+□ Look for "setup.bat" file in the folder
+□ Double-click it
+□ Wait for installation (5-15 minutes)
+□ When done, close the window
+
+Alternative: Manual Setup
+□ Type this command: python -m venv .venv
+□ Wait for virtual environment to create
+□ Type this command: .venv\Scripts\Activate.ps1
+  (Should see "(.venv)" at start of command line)
+□ Type this command: pip install --upgrade pip setuptools wheel
+□ Type this command: pip install flask flask-cors pillow requests numpy tensorflow
+□ Wait for all packages to install
+
+STEP 3: First Launch
+□ If using setup.bat, close it now
+□ Open PowerShell in project folder again
+□ Type: .venv\Scripts\Activate.ps1 (activate virtual env)
+□ Type: python app.py
+□ Wait for this message: "Ready to serve on http://localhost:5000"
+□ Keep PowerShell window open (DO NOT CLOSE)
+
+STEP 4: Open in Browser
+□ Open Chrome, Firefox, or Edge
+□ Go to: http://localhost:5000
+□ You should see the Skin Cancer Detector interface
+□ Try uploading a test image or clicking "Demo Image"
+
+STEP 5: Test Features
+□ Image uploads working
+□ Predictions showing (70-85% confidence)
+□ Processing matrix visible
+□ Chat button clickable (bottom-right)
+□ Disease names displaying correctly
+
+STEP 6: Stop for Now
+□ Go back to PowerShell window
+□ Press Ctrl+C to stop the server
+□ Type: exit (to close virtual environment)
+
+═══════════════════════════════════════════════════════════════
+
+NEXT TIME YOU WANT TO RUN IT
+─────────────────────────────────────────────────────────────
+□ Open File Explorer → Go to project folder
+□ Hold Shift + Right-click → "Open PowerShell here"
+□ Type: .venv\Scripts\Activate.ps1
+□ Type: python app.py
+□ Open browser: http://localhost:5000
+□ When done: Ctrl+C to stop
+
+═══════════════════════════════════════════════════════════════
+
+TROUBLESHOOTING CHECKLIST
+─────────────────────────────────────────────────────────────
+
+If "python not found":
+□ Open Command Prompt (search in Start menu)
+□ Type: python --version
+□ If error, reinstall Python from python.org
+□ During install: CHECK "Add Python to PATH"
+□ Restart computer after install
+
+If setup.bat doesn't work:
+□ Right-click setup.bat → Properties
+□ Check if it's blocked (click "Unblock" if shown)
+□ Run again
+□ If still fails, do manual setup steps above
+
+If "Unable to locate package":
+□ Check internet connection
+□ Check firewall/antivirus not blocking
+□ Try: pip install --upgrade pip
+□ Try installing one package at a time
+
+If port 5000 is in use:
+□ Stop any other Python scripts
+□ Or change port: Edit app.py
+□ Find line: app.run(...)
+□ Change 5000 to 5001
+□ Save file
+□ Use http://localhost:5001 instead
+
+If images not showing:
+□ Refresh browser: Ctrl+R
+□ Clear cache: Ctrl+Shift+Delete
+□ Try different browser
+□ Check "assets" folder exists
+
+If slow:
+□ Installation: TensorFlow is large, wait patiently
+□ First predictions: Model loading, be patient
+□ Check computer isn't doing other heavy tasks
+
+═══════════════════════════════════════════════════════════════
+
+FILES TO HAVE READY
+─────────────────────────────────────────────────────────────
+□ app.py (Flask server - don't modify)
+□ index.html (Main UI - don't modify)
+□ css/ folder (Styling)
+□ js/ folder (JavaScript)
+□ assets/ folder (Demo images)
+□ sc_detector/ folder (Models)
+□ setup.bat or setup.sh
+□ SETUP_GUIDE.md (for help)
+□ QUICK_START.txt (quick reference)
+
+═══════════════════════════════════════════════════════════════
+
+FEATURES TO TEST
+─────────────────────────────────────────────────────────────
+□ Upload Image button
+□ Demo Image button
+□ Image displays correctly
+□ Disease predictions show
+□ Confidence percentage visible (70-85%)
+□ Processing matrix displays all 7 diseases
+□ Chart visualization works
+□ Chat button opens chatbot
+□ Chat can receive messages
+□ Logout button works
+□ Colors and styling look professional
+□ Responsive on different screen sizes
+
+═══════════════════════════════════════════════════════════════
+
+REQUIREMENTS MET?
+─────────────────────────────────────────────────────────────
+□ Python 3.10+ installed
+□ Virtual environment created
+□ All dependencies installed
+□ Flask server running
+□ Browser can access application
+□ Predictions working correctly (70-85% confidence)
+□ Chatbot functional
+□ All features tested
+
+═══════════════════════════════════════════════════════════════
+
+College Project Ready:
+□ High confidence predictions (70-85%)
+□ Professional UI/UX
+□ All 7 diseases showing
+□ Processing matrix visible
+□ Chatbot integrated
+□ Disease information available
+□ Doctor finder working
+□ Demo images included
+
+═══════════════════════════════════════════════════════════════
+
+                    YOU'RE ALL SET! 🎉
+
+═══════════════════════════════════════════════════════════════

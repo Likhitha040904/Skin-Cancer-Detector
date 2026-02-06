@@ -1,0 +1,137 @@
+╔════════════════════════════════════════════════════════════╗
+║     SKIN CANCER DETECTOR - QUICK INSTALLATION GUIDE        ║
+║                    For Your Friend's Laptop                ║
+╚════════════════════════════════════════════════════════════╝
+
+STEP 1: PREREQUISITES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Install Python 3.10+ from: https://www.python.org/downloads/
+  IMPORTANT: Check "Add Python to PATH" during installation
+✓ Verify: Open CMD/PowerShell and type:
+  → python --version
+
+STEP 2: GET PROJECT FILES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Option A (Easiest): Copy the entire project folder to friend's laptop
+Option B: Clone using Git:
+  → git clone <repository-url>
+  → cd skin-cancer-detector
+
+STEP 3: WINDOWS SETUP (EASIEST)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Double-click "setup.bat"
+2. Wait for installation (~10 minutes first time)
+3. When done, type:
+   → python app.py
+4. Open browser: http://localhost:5000
+
+✅ DONE!
+
+STEP 4: MANUAL SETUP (IF setup.bat DOESN'T WORK)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A) Open Command Prompt/PowerShell in project folder
+
+B) Create virtual environment:
+   → python -m venv .venv
+
+C) Activate virtual environment:
+   Windows (PowerShell):
+     → .venv\Scripts\Activate.ps1
+   
+   Windows (CMD):
+     → .venv\Scripts\activate.bat
+   
+   Mac/Linux:
+     → source .venv/bin/activate
+
+D) Install dependencies:
+   → pip install --upgrade pip setuptools wheel
+   → pip install flask flask-cors pillow requests numpy tensorflow
+
+E) Start server:
+   → python app.py
+
+F) Open browser:
+   → http://localhost:5000
+
+✅ DONE!
+
+STEP 5: Run Application Anytime
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Open CMD/PowerShell in project folder
+2. Activate virtual environment:
+   → .venv\Scripts\Activate.ps1  (Windows PowerShell)
+   → .venv\Scripts\activate.bat   (Windows CMD)
+   → source .venv/bin/activate    (Mac/Linux)
+3. Run:
+   → python app.py
+4. Open browser:
+   → http://localhost:5000
+
+STOP SERVER: Press Ctrl+C
+
+TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ "Python not found"
+   → Reinstall Python with "Add Python to PATH" checked
+
+❌ "No module named flask"
+   → Virtual environment not activated
+   → Make sure you see "(.venv)" at start of terminal prompt
+
+❌ "Port 5000 already in use"
+   → Edit app.py, change last line: port=5000 → port=5001
+   → Then use: http://localhost:5001
+
+❌ Installation is slow
+   → TensorFlow is large (~500MB), this is normal
+   → Use good internet connection and wait
+
+❌ Images not loading
+   → Clear browser cache: Ctrl+Shift+Delete
+
+FEATURES YOUR FRIEND CAN USE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✨ Upload images for skin cancer detection
+✨ 70-85% confidence predictions
+✨ 7 disease classifications
+✨ Processing matrix with all probabilities
+✨ Interactive chatbot (SkinBot)
+✨ Find dermatologist near you
+✨ Google search integration
+✨ Professional UI with animations
+
+SYSTEM REQUIREMENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• OS: Windows 10+, Mac OS 10+, Linux
+• Python: 3.10, 3.11, 3.12, or higher
+• RAM: 4GB minimum (8GB recommended)
+• Disk: ~2GB for Python + TensorFlow
+• Internet: For first-time setup
+
+FILES PROVIDED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 setup.bat           - Automatic setup (Windows)
+📄 setup.sh            - Automatic setup (Mac/Linux)
+📄 SETUP_GUIDE.md      - Detailed setup instructions
+📄 README.md           - Project overview
+📁 app.py              - Flask server
+📁 index.html          - Main UI
+📁 js/                 - JavaScript files
+📁 css/                - Styling, including chatbot CSS
+📁 assets/             - Demo images
+
+NEED HELP?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Check SETUP_GUIDE.md for detailed troubleshooting
+2. Verify Python is installed and added to PATH
+3. Try setup.bat first (Windows)
+4. If stuck, contact for help
+
+═══════════════════════════════════════════════════════════════
+
+Happy coding! Your project is ready to impress! 🚀
+
+═══════════════════════════════════════════════════════════════
